@@ -711,48 +711,48 @@ button:disabled {
   color: var(--gold-bright);
 }
 
-/* Corner answer options with live directional highlight */
+/* Corner answer options printed cleanly on the card face */
 .card .card-option {
   position: absolute;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin: 0;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: rgba(12, 20, 34, 0.42);
-  border: 1px solid transparent;
-  font-size: 0.94rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 0.96rem;
   font-weight: 600;
-  line-height: 1.2;
-  color: rgba(245, 226, 173, 0.88);
-  max-width: calc(50% - 20px);
+  line-height: 1.22;
+  color: rgba(245, 226, 173, 0.9);
+  max-width: calc(50% - 24px);
   overflow-wrap: break-word;
   transition:
-    background-color 0.12s ease,
-    border-color 0.12s ease,
     color 0.12s ease,
+    text-shadow 0.12s ease,
     transform 0.12s ease,
     opacity 0.12s ease;
 }
 
 .card .card-option-left {
-  left: 14px;
+  left: 18px;
   text-align: left;
+  transform-origin: left center;
 }
 
 .card .card-option-right {
-  right: 14px;
+  right: 18px;
   text-align: right;
   justify-content: flex-end;
+  transform-origin: right center;
 }
 
 .card .card-option-top {
-  top: 14px;
+  top: 18px;
 }
 
 .card .card-option-bottom {
-  bottom: 14px;
+  bottom: 18px;
   opacity: 0.72;
 }
 
@@ -769,12 +769,10 @@ button:disabled {
 
 .deck-card[data-swipe-dir='left'] .card-option-left,
 .deck-card[data-swipe-dir='right'] .card-option-right {
-  background: rgba(224, 190, 88, 0.24);
-  border-color: var(--gold-bright);
   color: #fffbeb;
   opacity: 1;
   transform: scale(1.06);
-  box-shadow: 0 0 14px rgba(245, 216, 126, 0.25);
+  text-shadow: 0 0 14px rgba(245, 216, 126, 0.72);
 }
 
 .deck-card[data-swipe-dir='left'] .card-option-left .card-option-arrow,
@@ -2134,8 +2132,7 @@ button:disabled {
   }
 
   .card .card-option {
-    font-size: 0.86rem;
-    padding: 4px 7px;
+    font-size: 0.88rem;
   }
 }
 
@@ -2182,16 +2179,15 @@ button:disabled {
   }
 
   .card .card-option {
-    font-size: 0.8rem;
-    padding: 3px 7px;
+    font-size: 0.82rem;
   }
 
   .card .card-option-top {
-    top: 8px;
+    top: 12px;
   }
 
   .card .card-option-bottom {
-    bottom: 8px;
+    bottom: 12px;
   }
 
   .card-meta-row {
