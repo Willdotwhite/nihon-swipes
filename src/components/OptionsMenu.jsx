@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { IconClose } from './Icons'
 
 export const RomajiVisibilityStorageKey = 'shouldShowRomaji'
 
@@ -43,28 +44,30 @@ export const OptionsMenu = ({
 
   return (
     <div className="options-menu" onClick={handleClose}>
-      <div className="options-menu-content" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Options">
+      <div className="options-menu-content" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Preferences">
         <div className="review-menu-header">
-          <h2>Options</h2>
+          <h2>Preferences</h2>
           <button type="button" className="review-close-icon" onClick={handleClose} aria-label="Close options">
-            ✕
+            <IconClose size={14} />
           </button>
         </div>
 
-        <button type="button" className="options-toggle-btn" onClick={onToggleRomaji}>
-          <span>Romaji Hints</span>
-          <span className={`options-pill${showRomaji ? ' is-on' : ''}`}>{showRomaji ? 'ON' : 'OFF'}</span>
-        </button>
+        <div className="options-list">
+          <button type="button" className="options-toggle-btn" onClick={onToggleRomaji}>
+            <span>Romaji Readings</span>
+            <span className={`options-state${showRomaji ? ' is-on' : ''}`}>{showRomaji ? 'On' : 'Off'}</span>
+          </button>
 
-        <button type="button" className="options-toggle-btn" onClick={onToggleSound}>
-          <span>Sound Effects</span>
-          <span className={`options-pill${soundEnabled ? ' is-on' : ''}`}>{soundEnabled ? 'ON' : 'OFF'}</span>
-        </button>
+          <button type="button" className="options-toggle-btn" onClick={onToggleSound}>
+            <span>Sound Effects</span>
+            <span className={`options-state${soundEnabled ? ' is-on' : ''}`}>{soundEnabled ? 'On' : 'Off'}</span>
+          </button>
 
-        <button type="button" className="options-toggle-btn" onClick={onToggleRoundSummary}>
-          <span>Burst Summary Card</span>
-          <span className={`options-pill${roundSummaryEnabled ? ' is-on' : ''}`}>{roundSummaryEnabled ? 'ON' : 'OFF'}</span>
-        </button>
+          <button type="button" className="options-toggle-btn" onClick={onToggleRoundSummary}>
+            <span>Burst Summary Plaque</span>
+            <span className={`options-state${roundSummaryEnabled ? ' is-on' : ''}`}>{roundSummaryEnabled ? 'On' : 'Off'}</span>
+          </button>
+        </div>
 
         <button
           type="button"
@@ -73,7 +76,7 @@ export const OptionsMenu = ({
             handleClose()
             onOpenStats()
           }}>
-          Dojo Profile &amp; Badges
+          Dojo Record &amp; Seals
         </button>
 
         <div className="options-shortcuts">
@@ -84,7 +87,7 @@ export const OptionsMenu = ({
 
         <div className="options-footer">
           <button type="button" className={`options-reset-btn${confirmReset ? ' is-armed' : ''}`} onClick={handleReset}>
-            {confirmReset ? 'Tap again to wipe XP & stats' : 'Reset Progress'}
+            {confirmReset ? 'Confirm Reset Progress' : 'Reset Progress'}
           </button>
           <button type="button" className="options-close-btn" onClick={handleClose}>
             Done

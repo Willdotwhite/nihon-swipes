@@ -1,7 +1,7 @@
 export default [
   {
     id: 'kanji-meaning',
-    title: "行く → 'To Go'",
+    title: '行く → To Go',
     kanjiRequired: false
   },
   {
@@ -11,7 +11,7 @@ export default [
   },
   {
     id: 'english-to-kanji',
-    title: "'To Go' → 行く",
+    title: 'To Go → 行く',
     kanjiRequired: false
   }
 ]

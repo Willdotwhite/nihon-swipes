@@ -1,15 +1,11 @@
 import { FitText } from '../FitText'
 
-const MASTERY_STARS = ['', '★☆☆', '★★☆', '★★★']
-
 export const BaseCardFace = ({ main, subtitle, levelLabel, masteryLevel = 0 }) => {
-  const stars = MASTERY_STARS[masteryLevel] || ''
-
   return (
     <div className="card-center-block">
       {subtitle && (
         <h2 className="card-subtitle">
-          <FitText minSize={14} maxSize={26} wrapText={true}>
+          <FitText minSize={14} maxSize={24} wrapText={true}>
             {subtitle}
           </FitText>
         </h2>
@@ -21,14 +17,19 @@ export const BaseCardFace = ({ main, subtitle, levelLabel, masteryLevel = 0 }) =
         </FitText>
       </h1>
 
-      {(levelLabel || stars) && (
+      {(levelLabel || masteryLevel > 0) && (
         <div className={`card-meta-row${masteryLevel >= 3 ? ' is-mastered' : ''}`}>
-          {levelLabel && <span className="card-level-badge">{levelLabel}</span>}
-          {stars && (
-            <span className="card-mastery-stars" title={masteryLevel >= 3 ? 'Mastered' : 'Learning'}>
-              {stars}
-            </span>
-          )}
+          <span className="card-meta-rule" aria-hidden="true" />
+          <div className="card-meta-caption">
+            {levelLabel && <span className="card-level-badge">{levelLabel}</span>}
+            {masteryLevel > 0 && (
+              <span className="card-mastery-pips" title={masteryLevel >= 3 ? 'Mastered' : 'Learning'}>
+                {[1, 2, 3].map((step) => (
+                  <span key={step} className={`card-mastery-pip${masteryLevel >= step ? ' is-filled' : ''}`} />
+                ))}
+              </span>
+            )}
+          </div>
         </div>
       )}
     </div>

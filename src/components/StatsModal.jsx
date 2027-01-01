@@ -1,6 +1,7 @@
 import { ALL_CORPUS, CORPUS_BY_LEVEL } from '../cards/corpus'
 import { LEVEL_CATEGORIES } from '../helpers/LevelCategories'
 import { BADGES, DAILY_GOAL_OPTIONS, countMasteredWords, getMasteryLevel, getRankInfo } from '../helpers/Gamification'
+import { BadgeMon, IconBlitz, IconClose, IconStreak } from './Icons'
 
 export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) => {
   if (!isVisible) return null
@@ -15,34 +16,30 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
   const levelRows = LEVEL_CATEGORIES.map((cat) => {
     const cards = CORPUS_BY_LEVEL[cat.id] || []
     let mastered = 0
-    let seen = 0
     for (const card of cards) {
-      const lvl = getMasteryLevel(progress.mastery[card.getId()])
-      if (lvl >= 3) mastered += 1
-      if (lvl >= 1) seen += 1
+      if (getMasteryLevel(progress.mastery[card.getId()]) >= 3) mastered += 1
     }
     return {
       id: cat.id,
       title: cat.title,
       total: cards.length,
       mastered,
-      seen,
       pct: cards.length > 0 ? Math.round((mastered / cards.length) * 100) : 0
     }
   })
 
   return (
     <div className="options-menu" onClick={onClose}>
-      <div className="stats-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Dojo stats and badges">
+      <div className="stats-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Dojo stats and stamps">
         <div className="review-menu-header">
-          <h2>Dojo Profile</h2>
+          <h2>Dojo Record</h2>
           <button type="button" className="review-close-icon" onClick={onClose} aria-label="Close stats">
-            ✕
+            <IconClose size={14} />
           </button>
         </div>
 
         <div className="stats-scroll">
-          {/* Dojo Rank Card */}
+          {/* Dojo Rank Plaque */}
           <div className="stats-rank-card">
             <div className="stats-rank-emblem">
               <span className="stats-rank-kanji">{rank.jp}</span>
@@ -62,8 +59,8 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
             </div>
           </div>
 
-          {/* Core Metrics */}
-          <div className="stats-kpi-grid">
+          {/* Hairline-divided Core Metrics */}
+          <div className="stats-kpi-strip">
             <div className="stats-kpi">
               <strong>{progress.totalSwipes}</strong>
               <span>Swipes</span>
@@ -73,11 +70,17 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
               <span>Accuracy</span>
             </div>
             <div className="stats-kpi">
-              <strong>🔥 {progress.bestStreak}</strong>
+              <strong>
+                <IconStreak size={11} className="inline-gold-icon" />
+                {progress.bestStreak}
+              </strong>
               <span>Best Streak</span>
             </div>
             <div className="stats-kpi">
-              <strong>⚡ {progress.bestBlitzScore}</strong>
+              <strong>
+                <IconBlitz size={11} className="inline-gold-icon" />
+                {progress.bestBlitzScore}
+              </strong>
               <span>Best Blitz</span>
             </div>
           </div>
@@ -85,9 +88,9 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
           {/* Daily Goal */}
           <div className="stats-section">
             <div className="stats-section-header">
-              <h3>Daily Goal {progress.dailyStreak > 0 ? `· 🔥 ${progress.dailyStreak}d` : ''}</h3>
+              <h3>Daily Goal{progress.dailyStreak > 0 ? ` · ${progress.dailyStreak}d` : ''}</h3>
               <span>
-                {progress.todayCount}/{progress.dailyGoal} today
+                {progress.todayCount} / {progress.dailyGoal} today
               </span>
             </div>
             <div className="progress-track">
@@ -100,7 +103,7 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
                   type="button"
                   className={`daily-goal-chip${progress.dailyGoal === goal ? ' is-active' : ''}`}
                   onClick={() => onChangeDailyGoal(goal)}>
-                  {goal}/day
+                  {goal} / day
                 </button>
               ))}
             </div>
@@ -109,9 +112,9 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
           {/* Mastery by JLPT / Category */}
           <div className="stats-section">
             <div className="stats-section-header">
-              <h3>Word Mastery</h3>
+              <h3>Lexicon Mastery</h3>
               <span>
-                {masteredTotal}/{ALL_CORPUS.length} mastered
+                {masteredTotal} / {ALL_CORPUS.length}
               </span>
             </div>
             <div className="mastery-rows">
@@ -129,12 +132,12 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
             </div>
           </div>
 
-          {/* Badges */}
+          {/* Dojo Stamps */}
           <div className="stats-section">
             <div className="stats-section-header">
-              <h3>Dojo Stamps</h3>
+              <h3>Dojo Seals</h3>
               <span>
-                {unlockedSet.size}/{BADGES.length}
+                {unlockedSet.size} / {BADGES.length}
               </span>
             </div>
             <div className="badges-grid">
@@ -142,11 +145,13 @@ export const StatsModal = ({ isVisible, progress, onChangeDailyGoal, onClose }) 
                 const unlocked = unlockedSet.has(badge.id)
                 return (
                   <div key={badge.id} className={`badge-card${unlocked ? ' is-unlocked' : ''}`} title={badge.desc}>
-                    <span className="badge-icon" aria-hidden="true">
-                      {badge.icon}
+                    <span className="badge-icon">
+                      <BadgeMon id={badge.id} size={17} />
                     </span>
-                    <strong className="badge-title">{badge.title}</strong>
-                    <span className="badge-desc">{badge.desc}</span>
+                    <div className="badge-copy">
+                      <strong className="badge-title">{badge.title}</strong>
+                      <span className="badge-desc">{badge.desc}</span>
+                    </div>
                   </div>
                 )
               })}

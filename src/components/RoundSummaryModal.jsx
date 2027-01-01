@@ -1,4 +1,5 @@
 import { getBlitzGrade, getBurstGrade, getRankInfo } from '../helpers/Gamification'
+import { IconArrowRight, IconBlitz, IconBookmark, IconKamon, IconStreak, IconUndo } from './Icons'
 
 export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, onUndoLast, onSaveCard, onSaveAllMissed }) => {
   if (!summary) return null
@@ -32,26 +33,29 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
 
           <div className="summary-hero-text">
             <div className="summary-kicker">
-              {isBlitz ? '60s Blitz Complete' : summary.isReviewMode ? 'Review Burst Complete' : '10-Card Burst Complete'}
-              {summary.isNewBlitzBest && <span className="summary-new-best">NEW BEST!</span>}
+              <span>{isBlitz ? '60s Blitz Complete' : summary.isReviewMode ? 'Review Burst' : '10-Card Burst'}</span>
+              {summary.isNewBlitzBest && <span className="summary-new-best">New Record</span>}
             </div>
             <h2 className="summary-title">{gradeInfo.label}</h2>
             {summary.leveledUp && (
               <div className="summary-levelup-chip">
-                🎉 Rank Up! Lv.{rank.level} {rank.jp} ({rank.title})
+                <IconKamon size={12} />
+                <span>
+                  Rank Ascended · Lv.{rank.level} {rank.jp} ({rank.title})
+                </span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="summary-stats-grid">
+        <div className="summary-stats-strip">
           {isBlitz ? (
-            <div className="summary-stat-tile is-highlight">
+            <div className="summary-stat-cell is-highlight">
               <span className="summary-stat-val">{summary.blitzScore}</span>
               <span className="summary-stat-lbl">Blitz Score</span>
             </div>
           ) : (
-            <div className="summary-stat-tile is-highlight">
+            <div className="summary-stat-cell is-highlight">
               <span className="summary-stat-val">
                 {summary.correctCount}/{summary.totalCount}
               </span>
@@ -59,12 +63,15 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
             </div>
           )}
 
-          <div className="summary-stat-tile">
-            <span className="summary-stat-val">🔥 {summary.bestStreak}</span>
+          <div className="summary-stat-cell">
+            <span className="summary-stat-val">
+              <IconStreak size={13} className="inline-gold-icon" />
+              {summary.bestStreak}
+            </span>
             <span className="summary-stat-lbl">Best Streak</span>
           </div>
 
-          <div className="summary-stat-tile">
+          <div className="summary-stat-cell">
             <span className="summary-stat-val">+{totalRoundXp}</span>
             <span className="summary-stat-lbl">XP Earned</span>
           </div>
@@ -74,10 +81,14 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
           <div className="summary-bonus-row">
             {isBlitz && (
               <span className="summary-bonus-chip">
-                {summary.correctCount}/{summary.totalCount} ({accuracyPct}%)
+                {summary.correctCount}/{summary.totalCount} · {accuracyPct}%
               </span>
             )}
-            {summary.quickCount > 0 && <span className="summary-bonus-chip">⚡ {summary.quickCount} Quick</span>}
+            {summary.quickCount > 0 && (
+              <span className="summary-bonus-chip">
+                <IconBlitz size={10} /> {summary.quickCount} Swift
+              </span>
+            )}
             {!isBlitz && summary.totalCount >= 5 && summary.correctCount === summary.totalCount && (
               <span className="summary-bonus-chip is-gold">極 +50 Flawless</span>
             )}
@@ -85,7 +96,7 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
           </div>
         )}
 
-        {/* Rank & Daily Goal bars */}
+        {/* Rank & Daily Goal architectural progress hairlines */}
         <div className="summary-bars">
           <div className="summary-bar-row">
             <div className="summary-bar-labels">
@@ -93,7 +104,7 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
                 Lv.{rank.level} {rank.jp} · {rank.title}
               </span>
               <span>
-                {rank.xpIntoLevel}/{rank.xpForNextLevel} XP
+                {rank.xpIntoLevel} / {rank.xpForNextLevel} XP
               </span>
             </div>
             <div className="progress-track">
@@ -103,9 +114,9 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
 
           <div className="summary-bar-row">
             <div className="summary-bar-labels">
-              <span>Daily Goal {progress.dailyStreak > 0 ? `· 🔥 ${progress.dailyStreak}d streak` : ''}</span>
+              <span>Daily Goal{progress.dailyStreak > 0 ? ` · ${progress.dailyStreak}d streak` : ''}</span>
               <span>
-                {progress.todayCount}/{progress.dailyGoal} cards
+                {progress.todayCount} / {progress.dailyGoal}
               </span>
             </div>
             <div className="progress-track">
@@ -118,10 +129,10 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
         {missedCards.length > 0 && (
           <div className="summary-missed">
             <div className="summary-missed-header">
-              <span>Missed ({missedCards.length})</span>
+              <span>Missed · {missedCards.length}</span>
               {unsavedMissedCount > 0 && (
                 <button type="button" className="summary-save-all-btn" onClick={() => onSaveAllMissed(missedCards)}>
-                  + Save All to Review
+                  Save All
                 </button>
               )}
             </div>
@@ -136,7 +147,8 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
                       <span className="summary-missed-meaning">— {card.meaning}</span>
                     </div>
                     <button type="button" className={`summary-missed-btn${saved ? ' is-saved' : ''}`} onClick={() => onSaveCard(card)}>
-                      {saved ? '★' : '+ Review'}
+                      <IconBookmark size={11} filled={saved} />
+                      <span>{saved ? 'Saved' : 'Save'}</span>
                     </button>
                   </li>
                 )
@@ -147,12 +159,14 @@ export const RoundSummaryModal = ({ summary, progress, reviewList, onNextBurst, 
 
         <div className="summary-actions">
           {!isBlitz && onUndoLast && (
-            <button type="button" className="review-secondary-btn" onClick={onUndoLast}>
-              ↩ Undo Last
+            <button type="button" className="review-secondary-btn summary-undo-btn" onClick={onUndoLast}>
+              <IconUndo size={13} />
+              <span>Undo Last</span>
             </button>
           )}
           <button type="button" className="summary-next-btn" onClick={onNextBurst}>
-            {isBlitz ? 'Sprint Again ⚡' : 'Next Burst →'}
+            <span>{isBlitz ? 'Sprint Again' : 'Next Burst'}</span>
+            {isBlitz ? <IconBlitz size={13} /> : <IconArrowRight size={13} />}
           </button>
         </div>
       </div>

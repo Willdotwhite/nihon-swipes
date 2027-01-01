@@ -42,20 +42,20 @@ import {
 } from './helpers/SoundEffects'
 
 function makeSparks(dir, isFever) {
-  const count = isFever ? 14 : 9
+  const count = isFever ? 12 : 7
   const baseAngle = dir === 'left' ? Math.PI : 0
   const sparks = []
   for (let i = 0; i < count; i++) {
-    const spread = (Math.random() - 0.5) * 1.9
+    const spread = (Math.random() - 0.5) * 1.75
     const angle = baseAngle + spread
-    const dist = 48 + Math.random() * (isFever ? 115 : 75)
+    const dist = 46 + Math.random() * (isFever ? 105 : 68)
     sparks.push({
       id: i,
       tx: Math.round(Math.cos(angle) * dist),
-      ty: Math.round(Math.sin(angle) * dist - 18),
-      rot: Math.round(Math.random() * 360),
-      size: isFever ? 6 + Math.round(Math.random() * 5) : 5 + Math.round(Math.random() * 4),
-      kind: isFever && i % 3 === 0 ? 'sakura' : i % 2 === 0 ? 'gold' : 'emerald'
+      ty: Math.round(Math.sin(angle) * dist - 14),
+      rot: Math.round(Math.random() * 180),
+      size: isFever ? 4 + Math.round(Math.random() * 3) : 3 + Math.round(Math.random() * 3),
+      kind: isFever && i % 3 === 0 ? 'ivory' : i % 2 === 0 ? 'gold' : 'jade'
     })
   }
   return sparks
@@ -313,10 +313,10 @@ export const Main = () => {
         spawnParticles(dir, combo.isFever)
 
         let sub = null
-        if (newStreak === 8) sub = 'FEVER ×3!'
-        else if (newStreak === 12) sub = 'SUPER ×4!'
-        else if (isQuick && combo.label) sub = `⚡ QUICK · ${combo.label}`
-        else if (isQuick) sub = '⚡ QUICK'
+        if (newStreak === 8) sub = 'FEVER ×3'
+        else if (newStreak === 12) sub = 'SOVEREIGN ×4'
+        else if (isQuick && combo.label) sub = `SWIFT · ${combo.label}`
+        else if (isQuick) sub = 'SWIFT'
         else if (combo.label) sub = combo.label
 
         spawnPopup({
@@ -346,29 +346,29 @@ export const Main = () => {
         )
       }
 
-      // Celebratory notifications (level up, daily goal, or newly unlocked badge)
+      // Celebratory notifications (level up, daily goal, or newly unlocked seal)
       if (outcome.leveledUp) {
         playLevelUp(soundOn)
         showBanner({
-          icon: '🎉',
-          title: `Rank Up! Lv.${outcome.newRank.level} ${outcome.newRank.jp}`,
+          stamp: outcome.newRank.jp.slice(0, 1),
+          title: `Rank Ascended · Lv.${outcome.newRank.level} ${outcome.newRank.jp}`,
           subtitle: outcome.newRank.title,
           tone: 'gold'
         })
       } else if (outcome.dailyGoalJustCompleted) {
         playBadgeUnlock(soundOn)
         showBanner({
-          icon: '☀',
-          title: 'Daily Goal Complete! +25 XP',
-          subtitle: `🔥 ${outcome.nextProgress.dailyStreak} day streak`,
+          kind: 'daily',
+          title: 'Daily Goal Complete · +25 XP',
+          subtitle: `${outcome.nextProgress.dailyStreak} day streak`,
           tone: 'emerald'
         })
       } else if (outcome.unlockedBadges.length > 0) {
         const badge = outcome.unlockedBadges[0]
         playBadgeUnlock(soundOn)
         showBanner({
-          icon: badge.icon,
-          title: `Stamp Unlocked: ${badge.title}`,
+          badgeId: badge.id,
+          title: `Seal Earned · ${badge.title}`,
           subtitle: badge.desc,
           tone: 'gold'
         })
@@ -432,8 +432,8 @@ export const Main = () => {
       if (outcome.unlockedBadges.length > 0) {
         const badge = outcome.unlockedBadges[0]
         showBanner({
-          icon: badge.icon,
-          title: `Stamp Unlocked: ${badge.title}`,
+          badgeId: badge.id,
+          title: `Seal Earned · ${badge.title}`,
           subtitle: badge.desc,
           tone: 'gold'
         })
@@ -454,7 +454,7 @@ export const Main = () => {
       } else {
         const gradeInfo = getBurstGrade(payload.correctCount, payload.totalCount)
         showBanner({
-          icon: gradeInfo.stamp,
+          stamp: gradeInfo.stamp,
           title: `Burst Complete · ${payload.correctCount}/${payload.totalCount}`,
           subtitle: `+${payload.xpEarnedInRound + outcome.bonusXp} XP`,
           tone: 'gold'

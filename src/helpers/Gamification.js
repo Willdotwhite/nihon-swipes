@@ -19,16 +19,16 @@ export const DOJO_RANKS = [
 ]
 
 export const BADGES = [
-  { id: 'first-burst', icon: '🎌', title: 'First Burst', desc: 'Complete your first 10-card burst' },
-  { id: 'flawless', icon: '極', title: 'Flawless', desc: 'Score 100% on a full burst' },
-  { id: 'streak-10', icon: '🔥', title: 'On Fire', desc: 'Reach a 10-card streak' },
-  { id: 'streak-20', icon: '⚡', title: 'Fever Pitch', desc: 'Reach a 20-card streak' },
-  { id: 'quick-draw', icon: '💨', title: 'Quick Draw', desc: 'Hit 5 fast answers in one burst' },
-  { id: 'blitz-250', icon: '⏱', title: 'Blitz Runner', desc: 'Score 250+ in 60s Blitz' },
-  { id: 'blitz-600', icon: '🏆', title: 'Blitz Ace', desc: 'Score 600+ in 60s Blitz' },
-  { id: 'master-10', icon: '🌸', title: 'Collector', desc: 'Master 10 unique words' },
-  { id: 'master-50', icon: '⛩', title: 'Dojo Scholar', desc: 'Master 50 unique words' },
-  { id: 'daily-goal', icon: '☀', title: 'Daily Habit', desc: 'Complete your daily burst goal' }
+  { id: 'first-burst', title: 'First Burst', desc: 'Complete your first 10-card burst' },
+  { id: 'flawless', title: 'Flawless', desc: 'Score 100% on a full burst' },
+  { id: 'streak-10', title: 'Tenfold', desc: 'Reach a 10-card streak' },
+  { id: 'streak-20', title: 'Unbroken', desc: 'Reach a 20-card streak' },
+  { id: 'quick-draw', title: 'Swift Hand', desc: 'Hit 5 fast answers in one burst' },
+  { id: 'blitz-250', title: 'Blitz Runner', desc: 'Score 250+ in 60s Blitz' },
+  { id: 'blitz-600', title: 'Blitz Sovereign', desc: 'Score 600+ in 60s Blitz' },
+  { id: 'master-10', title: 'Collector', desc: 'Master 10 unique words' },
+  { id: 'master-50', title: 'Dojo Scholar', desc: 'Master 50 unique words' },
+  { id: 'daily-goal', title: 'Daily Rite', desc: 'Complete your daily burst goal' }
 ]
 
 export function getLocalDateKey(date = new Date()) {
@@ -102,28 +102,28 @@ export function getRankInfo(xp) {
 export function getBurstGrade(correctCount, totalCount) {
   const accuracy = totalCount > 0 ? correctCount / totalCount : 0
   if (accuracy >= 1 && totalCount > 0) {
-    return { grade: 'S', stamp: '極', label: 'Flawless!', tone: 'gold' }
+    return { grade: 'S', stamp: '極', label: 'Flawless', tone: 'gold' }
   }
   if (accuracy >= 0.9) {
-    return { grade: 'A', stamp: '優', label: 'Excellent!', tone: 'emerald' }
+    return { grade: 'A', stamp: '優', label: 'Masterful', tone: 'emerald' }
   }
   if (accuracy >= 0.7) {
-    return { grade: 'B', stamp: '良', label: 'Nice Work!', tone: 'sky' }
+    return { grade: 'B', stamp: '良', label: 'Well Done', tone: 'sky' }
   }
-  return { grade: 'C', stamp: '可', label: 'Keep Going!', tone: 'amber' }
+  return { grade: 'C', stamp: '可', label: 'Keep Practising', tone: 'amber' }
 }
 
 export function getBlitzGrade(score) {
   if (score >= 600) {
-    return { grade: 'S', stamp: '極', label: 'Blitz Legend!', tone: 'gold' }
+    return { grade: 'S', stamp: '極', label: 'Blitz Sovereign', tone: 'gold' }
   }
   if (score >= 350) {
-    return { grade: 'A', stamp: '優', label: 'Lightning Fast!', tone: 'emerald' }
+    return { grade: 'A', stamp: '優', label: 'Swift Hand', tone: 'emerald' }
   }
   if (score >= 150) {
-    return { grade: 'B', stamp: '良', label: 'Solid Sprint!', tone: 'sky' }
+    return { grade: 'B', stamp: '良', label: 'Steady Pace', tone: 'sky' }
   }
-  return { grade: 'C', stamp: '可', label: 'Good Warm-Up!', tone: 'amber' }
+  return { grade: 'C', stamp: '可', label: 'Warm-Up', tone: 'amber' }
 }
 
 export function getMasteryLevel(entry) {

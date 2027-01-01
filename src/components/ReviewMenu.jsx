@@ -1,3 +1,5 @@
+import { IconClose } from './Icons'
+
 export const ReviewMenu = ({
   isVisible,
   reviewList,
@@ -14,22 +16,22 @@ export const ReviewMenu = ({
 
   return (
     <div className="options-menu" onClick={onClose}>
-      <div className="review-menu-content" onClick={(e) => e.stopPropagation()}>
+      <div className="review-menu-content" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Review list">
         <div className="review-menu-header">
-          <h2>Review List ({reviewList.length})</h2>
+          <h2>Review Ledger · {reviewList.length}</h2>
           <button type="button" className="review-close-icon" onClick={onClose} aria-label="Close review list">
-            ✕
+            <IconClose size={14} />
           </button>
         </div>
 
         {reviewList.length === 0 ? (
-          <p className="review-empty">Tap ☆ Save while swiping (or press S) to save words and phrases for later.</p>
+          <p className="review-empty">Select Save while swiping (or press S) to collect words and phrases for focused practice.</p>
         ) : (
           <>
             <div className="review-actions">
               {isReviewMode ? (
                 <button type="button" className="review-primary-btn" onClick={onExitReviewMode}>
-                  Back to Normal Deck
+                  Return to Main Deck
                 </button>
               ) : (
                 <button type="button" className="review-primary-btn" onClick={onStartReviewMode}>
@@ -60,7 +62,7 @@ export const ReviewMenu = ({
                     className="review-remove-btn"
                     onClick={() => onRemoveCard(card)}
                     aria-label={`Remove ${card.getKanjiOrFurigana()} from review list`}>
-                    ✕
+                    <IconClose size={12} />
                   </button>
                 </li>
               ))}
