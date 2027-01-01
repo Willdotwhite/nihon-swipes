@@ -23,7 +23,7 @@ export const ReviewMenu = ({
         </div>
 
         {reviewList.length === 0 ? (
-          <p className="review-empty">Tap + Review while swiping to save new words and phrases for later.</p>
+          <p className="review-empty">Tap ☆ Save while swiping (or press S) to save words and phrases for later.</p>
         ) : (
           <>
             <div className="review-actions">

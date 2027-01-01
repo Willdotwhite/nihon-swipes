@@ -1,19 +1,26 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { animated, to, useSpring } from '@react-spring/web'
 import { Card } from './Card'
 
 // Helpers that curate spring data later interpolated into CSS transforms
-const toCard = (i) => ({ x: 0, y: i * -4, scale: 1, rot: -10 + Math.random() * 20, delay: i * 100 })
-const fromCard = () => ({ x: 0, rot: 0, scale: 1.5, y: -1000 })
+const toCard = (i, fastDeal = false) => ({
+  x: 0,
+  y: i * -4,
+  scale: 1,
+  rot: -7 + Math.random() * 14,
+  delay: i * (fastDeal ? 25 : 70)
+})
+const fromCard = () => ({ x: 0, rot: 0, scale: 1.35, y: -900 })
 
 // Interpolates rotation and scale into a 3D CSS transform
-const trans = (r, s) => `perspective(1500px) rotateX(30deg) rotateY(${r / 10}deg) rotateZ(${r}deg) scale(${s})`
+const trans = (r, s) => `perspective(1500px) rotateX(22deg) rotateY(${r / 10}deg) rotateZ(${r}deg) scale(${s})`
 
 const VELOCITY_WINDOW_MS = 100
 const SWIPE_VELOCITY_THRESHOLD = 0.2
 const SWIPE_MIN_FLICK_DISTANCE = 15
-const SWIPE_DISTANCE_THRESHOLD = 100
-const RECALL_SPRING_CONFIG = { friction: 36, tension: 280 }
+const SWIPE_DISTANCE_THRESHOLD = 95
+const SWIPE_HINT_THRESHOLD = 22
+const RECALL_SPRING_CONFIG = { friction: 34, tension: 290 }
 
 export const AnimatedCard = ({
   cardNumber,
@@ -22,11 +29,15 @@ export const AnimatedCard = ({
   randomCard,
   correctSide,
   showRomaji,
+  masteryLevel = 0,
   onSwiped,
   resetCount,
+  fastDeal = false,
+  isInputLocked = false,
   recallNonce = 0,
   startSwipedDir = null,
-  recallFromDir = null
+  recallFromDir = null,
+  registerSwipeHandler
 }) => {
   const [springProps, api] = useSpring(() => {
     if (startSwipedDir) {
@@ -41,15 +52,79 @@ export const AnimatedCard = ({
       const offX = (200 + window.innerWidth) * recallFromDir
       return {
         from: { x: offX, y: cardNumber * -4, scale: 1, rot: recallFromDir * 15 },
-        to: { ...toCard(cardNumber), delay: 0 },
+        to: { ...toCard(cardNumber, false), delay: 0 },
         config: RECALL_SPRING_CONFIG
       }
     }
-    return { ...toCard(cardNumber), from: fromCard() }
+    return { ...toCard(cardNumber, fastDeal), from: fromCard() }
   })
 
+  const cardElRef = useRef(null)
   const hasSwipedRef = useRef(Boolean(startSwipedDir))
   const dragRef = useRef({ active: false, pointerId: null, startX: 0, samples: [] })
+  const onSwipedRef = useRef(onSwiped)
+  onSwipedRef.current = onSwiped
+  const correctSideRef = useRef(correctSide)
+  correctSideRef.current = correctSide
+  const isInputLockedRef = useRef(isInputLocked)
+  isInputLockedRef.current = isInputLocked
+
+  const clearDragVisuals = useCallback(() => {
+    const el = cardElRef.current
+    if (!el) return
+    el.removeAttribute('data-dragging')
+    el.removeAttribute('data-swipe-dir')
+    el.style.setProperty('--swipe-abs', '0')
+  }, [])
+
+  const applyDragVisuals = useCallback((xDelta) => {
+    const el = cardElRef.current
+    if (!el) return
+    const absNorm = Math.min(1, Math.abs(xDelta) / SWIPE_DISTANCE_THRESHOLD)
+    el.style.setProperty('--swipe-abs', absNorm.toFixed(3))
+    if (xDelta <= -SWIPE_HINT_THRESHOLD) {
+      el.setAttribute('data-swipe-dir', 'left')
+    } else if (xDelta >= SWIPE_HINT_THRESHOLD) {
+      el.setAttribute('data-swipe-dir', 'right')
+    } else {
+      el.removeAttribute('data-swipe-dir')
+    }
+  }, [])
+
+  const commitSwipe = useCallback(
+    (dir, speed = 0.8, startRotOffset = 0) => {
+      if (hasSwipedRef.current || isInputLockedRef.current) return false
+      hasSwipedRef.current = true
+      const dirStr = dir === -1 ? 'left' : 'right'
+
+      const el = cardElRef.current
+      if (el) {
+        el.removeAttribute('data-dragging')
+        el.setAttribute('data-swipe-dir', dirStr)
+        el.style.setProperty('--swipe-abs', '1')
+      }
+
+      onSwipedRef.current(cardNumber, dirStr, correctSideRef.current)
+
+      api.start({
+        x: (220 + window.innerWidth) * dir,
+        rot: startRotOffset + dir * 12 * Math.max(speed, 0.55),
+        scale: 1,
+        delay: 0,
+        config: { friction: 46, tension: 220 }
+      })
+      return true
+    },
+    [api, cardNumber]
+  )
+
+  useEffect(() => {
+    if (!registerSwipeHandler) return
+    registerSwipeHandler(cardNumber, (dirStr) => {
+      return commitSwipe(dirStr === 'left' ? -1 : 1, 1.1, dirStr === 'left' ? -4 : 4)
+    })
+    return () => registerSwipeHandler(cardNumber, null)
+  }, [registerSwipeHandler, cardNumber, commitSwipe])
 
   const computeVelocity = (clientX, now) => {
     const { samples } = dragRef.current
@@ -67,7 +142,7 @@ export const AnimatedCard = ({
   }
 
   const handlePointerDown = (e) => {
-    if (hasSwipedRef.current) return
+    if (hasSwipedRef.current || isInputLockedRef.current) return
     if (e.pointerType === 'mouse' && e.button !== 0) return
 
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -79,10 +154,14 @@ export const AnimatedCard = ({
       samples: [{ x: e.clientX, t: now }]
     }
 
+    if (cardElRef.current) {
+      cardElRef.current.setAttribute('data-dragging', 'true')
+    }
+
     api.start({
       x: 0,
       rot: 0,
-      scale: 1.1,
+      scale: 1.07,
       delay: 0,
       config: { friction: 50, tension: 800 }
     })
@@ -101,10 +180,12 @@ export const AnimatedCard = ({
       drag.samples.shift()
     }
 
+    applyDragVisuals(xDelta)
+
     api.start({
       x: xDelta,
-      rot: xDelta / 100,
-      scale: 1.1,
+      rot: xDelta / 85,
+      scale: 1.07,
       delay: 0,
       config: { friction: 50, tension: 800 }
     })
@@ -126,27 +207,19 @@ export const AnimatedCard = ({
 
     const isFastFlick = speed > SWIPE_VELOCITY_THRESHOLD && Math.abs(xDelta) > SWIPE_MIN_FLICK_DISTANCE
     const isFarDrag = Math.abs(xDelta) > SWIPE_DISTANCE_THRESHOLD
-    const shouldSwipe = !cancelled && (isFastFlick || isFarDrag)
+    const shouldSwipe = !cancelled && !isInputLockedRef.current && (isFastFlick || isFarDrag)
 
     if (shouldSwipe) {
-      hasSwipedRef.current = true
       const dir = (isFastFlick && vx !== 0 ? vx : xDelta) < 0 ? -1 : 1
-      onSwiped(cardNumber, dir === -1 ? 'left' : 'right', correctSide)
-
-      api.start({
-        x: (200 + window.innerWidth) * dir,
-        rot: xDelta / 100 + dir * 10 * Math.max(speed, 0.5),
-        scale: 1,
-        delay: 0,
-        config: { friction: 50, tension: 200 }
-      })
+      commitSwipe(dir, speed, xDelta / 85)
     } else {
+      clearDragVisuals()
       api.start({
         x: 0,
         rot: 0,
         scale: 1,
         delay: 0,
-        config: { friction: 50, tension: 500 }
+        config: { friction: 44, tension: 520 }
       })
     }
   }
@@ -154,18 +227,20 @@ export const AnimatedCard = ({
   useEffect(() => {
     if (resetCount === 0) return
     hasSwipedRef.current = false
-    api.start(toCard(cardNumber))
-  }, [resetCount, api, cardNumber])
+    clearDragVisuals()
+    api.start(toCard(cardNumber, fastDeal))
+  }, [resetCount, api, cardNumber, fastDeal, clearDragVisuals])
 
   useEffect(() => {
     if (recallNonce === 0) return
     hasSwipedRef.current = false
+    clearDragVisuals()
     api.start({
-      ...toCard(cardNumber),
+      ...toCard(cardNumber, false),
       delay: 0,
       config: RECALL_SPRING_CONFIG
     })
-  }, [recallNonce, api, cardNumber])
+  }, [recallNonce, api, cardNumber, clearDragVisuals])
 
   return (
     <animated.div
@@ -175,6 +250,7 @@ export const AnimatedCard = ({
         transform: to([springProps.x, springProps.y], (x, y) => `translate3d(${x}px,${y}px,0)`)
       }}>
       <animated.div
+        ref={cardElRef}
         className="deck-card"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -186,7 +262,14 @@ export const AnimatedCard = ({
           willChange: 'transform',
           transform: to([springProps.rot, springProps.scale], trans)
         }}>
-        <Card testMode={testMode} card={card} randomCard={randomCard} correctSide={correctSide} showRomaji={showRomaji} />
+        <Card
+          testMode={testMode}
+          card={card}
+          randomCard={randomCard}
+          correctSide={correctSide}
+          showRomaji={showRomaji}
+          masteryLevel={masteryLevel}
+        />
       </animated.div>
     </animated.div>
   )

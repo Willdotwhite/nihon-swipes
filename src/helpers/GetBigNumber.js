@@ -1,3 +1,3 @@
 export function getBigNumber() {
-    return Math.round(Math.random() * 10000);
+  return Math.round(Math.random() * 10000)
 }

@@ -1,4 +1,4 @@
-import { default as testModes } from '../helpers/TestModes'
+import testModes from '../helpers/TestModes'
 
 export const TestModeStorageKey = 'testMode'
 
@@ -9,12 +9,24 @@ export const TestModePicker = ({ testMode, setTestMode }) => {
   }
 
   return (
-    <div className="player-menu">
-      {testModes.map((mode) => (
-        <button disabled={testMode.id === mode.id} key={mode.id} onClick={() => updateTestMode(mode)}>
-          {mode.title}
-        </button>
-      ))}
+    <div className="player-menu player-menu-top" role="tablist" aria-label="Test mode">
+      <div className="segmented-track">
+        {testModes.map((mode) => {
+          const isActive = testMode.id === mode.id
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`mode-tab-btn${isActive ? ' is-active' : ''}`}
+              disabled={isActive}
+              key={mode.id}
+              onClick={() => updateTestMode(mode)}>
+              {mode.title}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }
