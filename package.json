@@ -2,39 +2,27 @@
   "name": "nihon-swipes",
   "version": "1.0.0",
   "description": "Simple swiping game to learn Japanese!",
-  "main": "src/index.js",
   "author": "WillDotWhite",
   "license": "MIT",
   "private": true,
-  "dependencies": {
-    "@vitejs/plugin-react-swc": "^3.7.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-fitty": "^1.0.1",
-    "react-spring": "^9.7.4",
-    "react-use-gesture": "^9.1.3",
-    "vite": "^5.4.5"
-  },
+  "type": "module",
+  "packageManager": "yarn@4.19.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "preview": "vite preview"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@react-spring/web": "^10.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "prettier": "3.3.3"
+    "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
   }
 }

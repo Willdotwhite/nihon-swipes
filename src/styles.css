@@ -20,8 +20,8 @@ body {
   background: #466b7f;
   position: fixed;
   overflow: hidden;
-  width: 100%;
-  height: 100%;
+  width: 100dvw;
+  height: 100dvh;
   cursor: url('https://uploads.codesandbox.io/uploads/user/b3e56831-8b98-4fee-b941-0e27f39883ab/Ad1_-cursor.png') 39 39, auto;
   color: #d4af37;
 }
@@ -34,42 +34,56 @@ body {
   background: darkred;
 }
 
-#root > div {
+.deck-card-wrapper {
   position: absolute;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  padding-top: 44px;
   will-change: transform;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
 }
 
-#root > div > div {
+.deck-card {
   background-color: #263349;
   background-size: auto 85%;
   background-repeat: no-repeat;
   background-position: center center;
   width: 45vh;
-  max-width: 300px;
+  max-width: min(300px, calc(100dvw - 32px));
   height: 85vh;
-  max-height: 570px;
+  max-height: min(540px, calc(100dvh - 210px));
   will-change: transform;
   border-radius: 10px;
   box-shadow: 0 12.5px 175px -10px rgba(20, 20, 43, 0.4), 0 10px 10px -10px rgba(60, 60, 83, 0.1);
+  pointer-events: auto;
 }
 
 /**** Menu styling ****/
 .player-menu {
-  height: 64px!important;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 64px;
   background-color: black;
   z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 button {
-
   border-radius: 6px;
   border-color: #d4af37;
   background-color: #d4af37;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
 }
 
 .player-menu > button {
@@ -78,13 +92,201 @@ button {
   font-size: 0.65rem;
 }
 
+.player-menu-bottom {
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.player-menu-bottom > button {
+  margin: 0;
+  padding: 10px 11px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #162030;
+  white-space: nowrap;
+}
+
+.player-menu-bottom > .undo-btn {
+  background-color: #1c273a;
+  color: #d4af37;
+  border: 1px solid #d4af37;
+}
+
+.player-menu-bottom > .undo-btn:disabled {
+  opacity: 0.35;
+}
+
+.player-menu-bottom > .review-save-btn {
+  background-color: #1c273a;
+  color: #d4af37;
+  border: 1px solid #d4af37;
+}
+
+.player-menu-bottom > .review-save-btn.is-saved {
+  background-color: #2e5d3a;
+  border-color: #6bc482;
+  color: #f4f7f5;
+}
+
+.player-menu-bottom > .review-list-btn {
+  background-color: #1c273a;
+  color: #d4af37;
+  border: 1px solid rgba(212, 175, 55, 0.75);
+}
+
+.player-menu-bottom > .review-list-btn.is-active {
+  background-color: #d4af37;
+  color: #162030;
+}
+
+.player-menu-bottom > .options-gear-btn {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .player-menu-bottom {
+    gap: 4px;
+    padding: 0 5px;
+  }
+
+  .player-menu-bottom > button {
+    padding: 9px 7px;
+    font-size: 0.66rem;
+  }
+
+  .player-menu-bottom > .options-gear-btn {
+    padding: 3px;
+  }
+}
+
+/**** Level / Category checkboxes bar ****/
+.level-picker {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  background-color: rgba(15, 22, 34, 0.94);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  z-index: 200;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+}
+
+.level-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background-color: #1c273a;
+  color: #d4af37;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.level-chip.is-checked {
+  background-color: #d4af37;
+  border-color: #d4af37;
+  color: #162030;
+}
+
+.level-chip.is-locked {
+  cursor: default;
+}
+
+.level-chip input[type='checkbox'] {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: #162030;
+  cursor: inherit;
+}
+
+@media (max-width: 480px) {
+  .deck-card-wrapper {
+    padding-top: 44px;
+  }
+
+  .deck-card {
+    max-height: min(520px, calc(100dvh - 210px));
+  }
+
+  .level-picker {
+    padding: 6px 4px;
+    gap: 4px;
+  }
+
+  .level-chip {
+    padding: 4px 6px;
+    gap: 3px;
+    font-size: 0.68rem;
+  }
+
+  .level-chip input[type='checkbox'] {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (max-height: 500px) {
+  .player-menu {
+    height: 46px;
+  }
+
+  .player-menu > button {
+    padding: 7px 10px;
+  }
+
+  .level-picker {
+    top: 46px;
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+
+  .deck-card-wrapper {
+    padding-top: 114px;
+    padding-bottom: 32px;
+  }
+
+  .deck-card {
+    width: min(380px, 70dvw);
+    max-width: 380px;
+    height: calc(100dvh - 166px);
+    max-height: 224px;
+  }
+
+  .card .card-option {
+    font-size: 0.85rem;
+    margin: 10px 14px !important;
+  }
+
+  .card .card-level-badge {
+    margin-top: 4px;
+    font-size: 0.65rem;
+  }
+}
+
 /**** Card-specific styling ****/
 .card {
-  display: flex;           /* establish flex container */
-  flex-direction: column;  /* make main axis vertical */
-  justify-content: center; /* center items vertically, in this case */
-  align-items: center;     /* center items horizontally, in this case */
-
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
   width: 100%;
   height: 100%;
 }
@@ -99,43 +301,198 @@ button {
 .card .card-subtitle {
   width: 100%;
   text-align: center;
-  margin-bottom: 0;
+  margin-bottom: 4px;
+  padding: 0 16px;
+}
+
+.card .card-level-badge {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
 }
 
 .card .card-option {
-  font-size: 1.25rem;
-  max-width: 50%;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  max-width: calc(50% - 28px);
+  overflow-wrap: break-word;
 }
 
 .options-menu {
-  display: none; /* Hidden by default */
-  position: fixed; /* Stay in place */
-  z-index: 1; /* Sit on top */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  z-index: 300;
   left: 0;
   top: 0;
-  width: 100%; /* Full width */
-  height: 100%; /* Full height */
-  overflow: no-content; /* Enable scroll if needed */
-  background-color: rgb(0,0,0); /* Fallback color */
-  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.55);
 }
 
 .options-menu-content {
-  background-color: #fefefe;
-  margin: 35% auto; /* 15% from the top and centered */
+  background-color: #263349;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
   padding: 20px;
-  border: 1px solid #888;
-  height: 75vh!important;
-  width: 80%; /* Could be more or less, depending on screen size */
-  vertical-align: middle;
+  width: min(320px, 85%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .options-menu-content > button {
   width: 100%;
-  padding: 18px 18px;
+  padding: 14px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #162030;
+}
+
+.options-menu-content > .options-close-btn {
+  background-color: transparent;
+  color: #d4af37;
+}
+
+/**** Review list modal ****/
+.review-menu-content {
+  background-color: #1b2638;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  padding: 16px;
+  width: min(420px, 92dvw);
+  max-height: min(76dvh, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #d4af37;
+}
+
+.review-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+  padding-bottom: 8px;
+}
+
+.review-menu-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.review-close-icon {
+  background: transparent;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #d4af37;
+  padding: 4px 9px;
   font-size: 0.85rem;
 }
 
+.review-empty {
+  margin: 16px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: rgba(212, 175, 55, 0.85);
+}
+
+.review-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.review-primary-btn {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #162030;
+}
+
+.review-secondary-btn {
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  background-color: transparent;
+  color: #d4af37;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+}
+
+.review-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.review-item:last-child {
+  border-bottom: none;
+}
+
+.review-item-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.review-item-jp {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.review-item-main {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.review-item-reading {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.review-item-level {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.65;
+}
+
+.review-item-meaning {
+  font-size: 0.82rem;
+  margin-top: 2px;
+  color: #e9d9a4;
+}
+
+.review-item-romaji {
+  opacity: 0.7;
+  font-size: 0.76rem;
+}
+
+.review-remove-btn {
+  background: transparent;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  color: #d4af37;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
 
 .u-colour-gold {
   color: #d4af37;

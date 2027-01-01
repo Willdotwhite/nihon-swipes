@@ -7,8 +7,8 @@ A simple web game to practice your Japanese!
 ## How to run locally
 
 ```
-git clone git@github.com:Willdotwhite/nihon-swipes.git
+git clone https://github.com/Willdotwhite/nihon-swipes.git
 cd nihon-swipes
-npm i
-npm start
+yarn install
+yarn start
 ```
